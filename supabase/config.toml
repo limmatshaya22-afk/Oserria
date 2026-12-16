@@ -1,0 +1,4 @@
+project_id = "oserria"
+
+[functions.serria]
+verify_jwt = true

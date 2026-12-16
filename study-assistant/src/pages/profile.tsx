@@ -1,11 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useUser } from "@clerk/react";
-import {
-  getGetProfileQueryKey,
-  useGetProfile,
-  useUpdateProfile,
-} from "@workspace/api-client-react";
+import { useLocation } from "wouter";
+import { supabase } from "@/lib/supabase";
+import { signOutStudent } from "@/lib/auth";
 import {
   applyTheme,
   loadThemePreference,
@@ -15,111 +11,58 @@ import {
 } from "@/lib/themes";
 
 export function ProfilePage() {
-  const { isLoaded, user } = useUser();
-  const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
+  const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
   const [selectedTheme, setSelectedTheme] = useState<ThemeId>("oserria");
-  const [themeLoading, setThemeLoading] = useState(true);
-  const [themeSaving, setThemeSaving] = useState(false);
   const [themeSaved, setThemeSaved] = useState(false);
-  const [themeError, setThemeError] = useState("");
-  const profileQuery = useGetProfile({
-    query: { enabled: isLoaded && Boolean(user?.id) },
-  });
-  const saveProfile = useUpdateProfile({
-    mutation: {
-      onSuccess: async () => {
-        setSaved(true);
-        await queryClient.invalidateQueries({
-          queryKey: getGetProfileQueryKey(),
-        });
-      },
-    },
-  });
 
   useEffect(() => {
-    if (profileQuery.data) {
+    void (async () => {
+      const { data, error: userError } = await supabase.auth.getUser();
+      if (userError || !data.user) {
+        setLocation("/");
+        return;
+      }
+      setEmail(data.user.email ?? "Email not available");
       setDisplayName(
-        profileQuery.data.displayName ?? user?.fullName ?? "",
+        (data.user.user_metadata?.full_name as string | undefined)?.trim() ?? "",
       );
-    }
-  }, [
-    profileQuery.data?.userId,
-    profileQuery.data?.displayName,
-    user?.id,
-    user?.fullName,
-  ]);
-
-  useEffect(() => {
-    if (!isLoaded || !user?.id) return;
-    let active = true;
-    setThemeLoading(true);
-
-    void loadThemePreference()
-      .then((theme) => {
-        if (!active) return;
-        setSelectedTheme(theme);
-        applyTheme(theme);
-        setThemeError("");
-      })
-      .catch(() => {
-        if (!active) return;
-        setThemeError("We couldn’t load your saved colour theme.");
-        setSelectedTheme("oserria");
-        applyTheme("oserria");
-      })
-      .finally(() => {
-        if (active) setThemeLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [isLoaded, user?.id]);
-
-  function submitProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaved(false);
-    saveProfile.mutate({
-      data: { displayName: displayName.trim() || null },
-    });
-  }
-
-  async function chooseTheme(theme: ThemeId) {
-    const previousTheme = selectedTheme;
-    setSelectedTheme(theme);
-    setThemeSaved(false);
-    setThemeError("");
-    setThemeSaving(true);
-    applyTheme(theme);
-
-    try {
-      const savedTheme = await saveThemePreference(theme);
-      setSelectedTheme(savedTheme);
-      applyTheme(savedTheme);
-      setThemeSaved(true);
-    } catch {
-      setSelectedTheme(previousTheme);
-      applyTheme(previousTheme);
-      setThemeError("We couldn’t save that colour theme. Please try again.");
-    } finally {
-      setThemeSaving(false);
-    }
-  }
-
-  async function retryThemeLoad() {
-    setThemeLoading(true);
-    setThemeError("");
-    try {
       const theme = await loadThemePreference();
       setSelectedTheme(theme);
       applyTheme(theme);
-    } catch {
-      setThemeError("We couldn’t load your saved colour theme.");
-    } finally {
-      setThemeLoading(false);
+    })();
+  }, [setLocation]);
+
+  async function submitProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setSaved(false);
+    setError("");
+    const { error: updateError } = await supabase.auth.updateUser({
+      data: { full_name: displayName.trim() },
+    });
+    setSaving(false);
+    if (updateError) {
+      setError("We couldn't save your profile. Please try again.");
+      return;
     }
+    setSaved(true);
+  }
+
+  async function chooseTheme(theme: ThemeId) {
+    const savedTheme = await saveThemePreference(theme);
+    setSelectedTheme(savedTheme);
+    applyTheme(savedTheme);
+    setThemeSaved(true);
+  }
+
+  async function handleSignOut() {
+    await signOutStudent();
+    setLocation("/");
   }
 
   return (
@@ -133,65 +76,42 @@ export function ProfilePage() {
 
         <div className="profile-email-block">
           <span className="profile-field-label">Signed-in email</span>
-          <strong>
-            {user?.primaryEmailAddress?.emailAddress ?? "Email not available"}
-          </strong>
+          <strong>{email || "Loading…"}</strong>
         </div>
 
-        {profileQuery.isPending ? (
-          <p className="profile-status" role="status">
-            Loading your profile…
-          </p>
-        ) : profileQuery.isError ? (
-          <div className="profile-error" role="alert">
-            <p>We couldn’t load your profile.</p>
-            <button
-              className="dashboard-outline-link"
-              type="button"
-              onClick={() => void profileQuery.refetch()}
-            >
-              Try again
-            </button>
-          </div>
-        ) : (
-          <form className="auth-form profile-form" onSubmit={submitProfile}>
-            <label htmlFor="profile-display-name">
-              Display name
-              <input
-                id="profile-display-name"
-                type="text"
-                value={displayName}
-                maxLength={120}
-                onChange={(event) => {
-                  setDisplayName(event.target.value);
-                  setSaved(false);
-                }}
-                placeholder="Your name"
-                autoComplete="name"
-              />
-            </label>
+        <form className="auth-form profile-form" onSubmit={submitProfile}>
+          <label htmlFor="profile-display-name">
+            Display name
+            <input
+              id="profile-display-name"
+              type="text"
+              value={displayName}
+              maxLength={120}
+              onChange={(event) => {
+                setDisplayName(event.target.value);
+                setSaved(false);
+              }}
+              placeholder="Your name"
+              autoComplete="name"
+            />
+          </label>
 
-            <button
-              className="auth-primary-button"
-              type="submit"
-              disabled={saveProfile.isPending}
-            >
-              {saveProfile.isPending ? "Saving…" : "Save profile"}
-            </button>
+          <button className="auth-primary-button" type="submit" disabled={saving}>
+            {saving ? "Saving…" : "Save profile"}
+          </button>
 
-            {saved && (
-              <p className="profile-status" role="status">
-                Profile saved.
-              </p>
-            )}
+          {saved && (
+            <p className="profile-status" role="status">
+              Profile saved.
+            </p>
+          )}
 
-            {saveProfile.isError && (
-              <p className="profile-error" role="alert">
-                We couldn’t save your profile. Please try again.
-              </p>
-            )}
-          </form>
-        )}
+          {error && (
+            <p className="profile-error" role="alert">
+              {error}
+            </p>
+          )}
+        </form>
 
         <section
           className="profile-theme-section"
@@ -201,15 +121,9 @@ export function ProfilePage() {
             Colour theme
           </h2>
           <p className="profile-theme-description">
-            Choose a look for your study space. Your choice is saved to your
-            account.
+            Choose a look for your study space. Your choice is saved on this
+            device.
           </p>
-
-          {themeLoading && (
-            <p className="profile-theme-status" role="status">
-              Loading your saved theme…
-            </p>
-          )}
 
           <div className="profile-theme-grid" aria-label="Colour theme choices">
             {themeOptions.map((theme) => (
@@ -219,7 +133,6 @@ export function ProfilePage() {
                 type="button"
                 aria-pressed={selectedTheme === theme.id}
                 aria-label={`${theme.name} colour theme`}
-                disabled={themeLoading || themeSaving}
                 onClick={() => void chooseTheme(theme.id)}
               >
                 <span className="profile-theme-swatches" aria-hidden="true">
@@ -240,25 +153,20 @@ export function ProfilePage() {
 
           {themeSaved && (
             <p className="profile-theme-status" role="status">
-              Theme saved to your account.
+              Theme saved.
             </p>
           )}
-
-          {themeError && (
-            <div className="profile-theme-status profile-theme-error" role="alert">
-              <p>{themeError}</p>
-              {!themeSaving && !themeLoading && (
-                <button
-                  className="dashboard-outline-link"
-                  type="button"
-                  onClick={() => void retryThemeLoad()}
-                >
-                  Try again
-                </button>
-              )}
-            </div>
-          )}
         </section>
+
+        <div className="profile-actions">
+          <button
+            className="dashboard-secondary-button"
+            type="button"
+            onClick={() => void handleSignOut()}
+          >
+            Sign out
+          </button>
+        </div>
       </section>
     </main>
   );

@@ -26,7 +26,6 @@ export const themeOptions = [
 ] as const;
 
 export type ThemeId = (typeof themeOptions)[number]["id"];
-let themeRevision = 0;
 
 export function isThemeId(value: unknown): value is ThemeId {
   return (
@@ -36,51 +35,18 @@ export function isThemeId(value: unknown): value is ThemeId {
 }
 
 export function applyTheme(theme: ThemeId) {
-  themeRevision += 1;
   document.documentElement.dataset.theme = theme;
 }
 
-export function getThemeRevision() {
-  return themeRevision;
-}
+const THEME_KEY = "oserria-theme";
 
 export async function loadThemePreference(): Promise<ThemeId> {
-  const response = await fetch("/api/profile/theme", {
-    credentials: "include",
-  });
-  if (!response.ok) throw new Error("Could not load your colour theme.");
-
-  const result: unknown = await response.json();
-  if (
-    typeof result !== "object" ||
-    result === null ||
-    !("theme" in result) ||
-    !isThemeId(result.theme)
-  ) {
-    throw new Error("The saved colour theme is invalid.");
-  }
-
-  return result.theme;
+  const stored = window.localStorage.getItem(THEME_KEY);
+  if (isThemeId(stored)) return stored;
+  return "oserria";
 }
 
 export async function saveThemePreference(theme: ThemeId): Promise<ThemeId> {
-  const response = await fetch("/api/profile/theme", {
-    method: "PUT",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ theme }),
-  });
-  if (!response.ok) throw new Error("Could not save your colour theme.");
-
-  const result: unknown = await response.json();
-  if (
-    typeof result !== "object" ||
-    result === null ||
-    !("theme" in result) ||
-    !isThemeId(result.theme)
-  ) {
-    throw new Error("The saved colour theme is invalid.");
-  }
-
-  return result.theme;
+  window.localStorage.setItem(THEME_KEY, theme);
+  return theme;
 }
