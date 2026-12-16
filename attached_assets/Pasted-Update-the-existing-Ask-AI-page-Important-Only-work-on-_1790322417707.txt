@@ -1,0 +1,75 @@
+Update the existing Ask AI page.
+
+Important: Only work on the Ask AI page and the components/CSS strictly needed for it. Do not modify the Study flow, Study Session, Dashboard, routing, back buttons, or existing learning activity functionality.
+
+The purpose of Ask AI is to be a general study chat, NOT a topic-selection page.
+
+Remove the current "Start with a topic" interface.
+
+Instead, create a clean chat-style interface where the student can ask any study-related question.
+
+The concept is:
+
+"Ask AI"
+A general AI study assistant that can eventually answer questions using the student's selected study materials across all their subjects.
+
+UI requirements:
+
+1. Header
+
+* Title: "Ask AI"
+* Short description explaining that the student can ask questions about their studies.
+
+2. Chat area
+
+* Create a clean conversation area.
+* Student messages and AI responses should be visually distinguishable.
+* Show an appropriate empty state before the first question.
+* Do not invent previous conversation history.
+
+3. Input area
+
+* Add a text input or textarea at the bottom of the chat.
+* Placeholder such as: "Ask anything about your studies..."
+* Add a Send button.
+* Make it comfortable to use on mobile.
+
+4. Prototype behaviour
+
+* The chat does NOT need a real AI connection yet.
+* Do not add an API key, backend, database, or external AI service.
+* The Send button can use a simple placeholder response for now so we can test the interaction.
+* Keep conversation state locally in the component for the prototype.
+
+5. Future purpose
+   Design the UI so it can eventually receive context from:
+
+* All subjects the student has added
+* Module guides
+* Textbooks/materials the student has uploaded
+* Lecture slides
+* Personal notes
+* Study progress
+* Weak areas
+
+The student should NOT have to select a subject or topic before asking a question.
+
+Important distinction:
+
+* Ask AI = general study-wide AI chat.
+* Study Session AI Assistant = contextual AI that knows the exact subject, unit, topic, material, and activity currently being studied.
+
+App navigation:
+
+* Keep the existing app-wide bottom navigation.
+* Ask AI should be one of the main bottom navigation items.
+* The Ask AI page should work properly on mobile and should not be hidden behind the bottom navigation.
+* Respect safe-area spacing on mobile.
+
+Design:
+
+* Match the existing app's typography, spacing, borders, buttons, colours, and overall visual style.
+* Keep it clean and minimal.
+* Make it feel like a proper mobile app chat interface rather than a traditional website form.
+
+Do not modify anything outside Ask AI unless a reusable component is required for the page.

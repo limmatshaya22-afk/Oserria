@@ -1,0 +1,1205 @@
+# Oserria — Student Platform Development
+
+## IMPORTANT
+
+You are modifying and extending an **existing Oserria application**.
+
+**DO NOT generate a new application from scratch.**
+**DO NOT replace the existing project with a different architecture.**
+**DO NOT remove working features just to simplify implementation.**
+
+First inspect the existing project, understand its current architecture, routes, components, state management, styling, and existing study flow.
+
+Build on what already exists.
+
+The product is:
+
+**Oserria — Your Study Assistant**
+
+The AI assistant inside Oserria is called:
+
+**Serria**
+
+However, **do not implement the actual Serria AI grounding/retrieval system yet.** Phase 3 is intentionally excluded from this task.
+
+---
+
+# CURRENT PRIORITY
+
+For now, focus entirely on making the **student side of Oserria a real, persistent student learning platform**.
+
+Do NOT build the university/admin/lecturer side yet.
+
+Do NOT build Phase 3 AI grounding yet.
+
+The goal is to move Oserria from a polished frontend/demo into a proper student product with:
+
+* Student accounts
+* Per-student data isolation
+* Cloud persistence
+* Student subjects
+* Uploaded module guides
+* Uploaded textbooks/study materials
+* Content organisation
+* Real study-session tracking
+* Study analytics
+* Personalized planner generation
+* Cloud notes
+* Typed notes
+* Handwritten/stylus notes
+* Persistent handwriting storage
+* Themes
+* A polished responsive student experience
+
+---
+
+# PHASE 1 — STUDENT ACCOUNT FOUNDATION
+
+Build the foundation required for each student to have their own private Oserria workspace.
+
+## Account functionality
+
+Students should eventually be able to:
+
+* Create an account
+* Sign in
+* Sign out
+* Maintain a basic profile
+* Return to their account from another device
+* Have their Oserria data associated with their account
+
+Do not create a fake login that only exists visually.
+
+Use an appropriate persistent authentication/database solution available in the existing Replit project/environment.
+
+Before choosing a technology, inspect the existing project and use the simplest architecture that fits the current application.
+
+Do not add unnecessary infrastructure.
+
+## Per-student data isolation
+
+This is extremely important.
+
+Every student's data must belong to that student.
+
+For example:
+
+Student A:
+
+```text
+Account A
+ ├── Subjects
+ ├── Module Guides
+ ├── Textbooks
+ ├── Notes
+ ├── Handwriting
+ ├── Study Sessions
+ ├── Progress
+ ├── Planner
+ └── Conversations
+```
+
+Student B:
+
+```text
+Account B
+ ├── Subjects
+ ├── Module Guides
+ ├── Textbooks
+ ├── Notes
+ ├── Handwriting
+ ├── Study Sessions
+ ├── Progress
+ └── Planner
+```
+
+Student A must never be able to access Student B's:
+
+* Files
+* Notes
+* Subjects
+* Study history
+* Planner
+* Analytics
+* Handwriting
+* Personal information
+
+Do not rely solely on frontend filtering for this.
+
+Data ownership must also be enforced by the backend/database layer.
+
+---
+
+# PHASE 1 — SUBJECT MANAGEMENT
+
+Turn the existing My Subjects area into a real student subject system.
+
+Students should be able to:
+
+* Add a subject
+* Name the subject
+* Edit the subject
+* Remove/archive a subject
+* Open a subject
+* See its units/topics
+* See its progress
+* Access its study materials
+* Access its notes
+
+Keep the existing four demo subjects available for development/demo purposes where appropriate, but structure the system so subjects are no longer fundamentally hardcoded.
+
+The architecture should support:
+
+```text
+Student
+  ↓
+Subject
+  ↓
+Unit
+  ↓
+Topic
+```
+
+This should remain compatible with the current study flow.
+
+---
+
+# PHASE 2 — MODULE GUIDE UPLOADS
+
+Students must be able to upload their own module guides.
+
+Example:
+
+```text
+Add Subject
+    ↓
+Upload Module Guide
+    ↓
+Oserria processes the document
+    ↓
+Identify Units
+    ↓
+Identify Topics
+    ↓
+Create subject structure
+```
+
+Support appropriate document formats, especially PDF.
+
+Store the original uploaded document securely and associate it with the correct student and subject.
+
+The student should be able to see:
+
+* Uploaded module guide
+* File name
+* Upload date
+* Associated subject
+* Processing status
+
+Do not expose internal extraction/debug information to the student.
+
+## Module guide structure
+
+The system should be designed so the module guide can eventually produce something like:
+
+```text
+Advanced Programming
+ ├── Unit 1
+ │    ├── Topic 1
+ │    ├── Topic 2
+ │    └── Topic 3
+ │
+ ├── Unit 2
+ │    ├── Topic 1
+ │    └── Topic 2
+ │
+ └── Unit 3
+      └── ...
+```
+
+Do not assume every module guide has the same structure.
+
+The document-processing system should be flexible.
+
+If automatic extraction cannot confidently identify something, provide an appropriate review/edit state rather than silently inventing content.
+
+---
+
+# PHASE 2 — TEXTBOOKS AND ADDITIONAL STUDY MATERIAL
+
+Students should also be able to upload additional authorised study materials.
+
+Examples:
+
+* Textbooks
+* Study guides
+* Personal notes
+* Course documents
+* Additional PDFs
+* Other supported educational documents
+
+Organise materials under the relevant subject.
+
+For example:
+
+```text
+Financial Reporting
+ ├── Module Guide
+ ├── Prescribed Textbook
+ ├── Additional Material
+ └── Personal Notes
+```
+
+Students should be able to:
+
+* Upload
+* View
+* Rename where appropriate
+* Delete
+* See upload status
+* Associate material with a subject
+
+Keep material ownership private to the student.
+
+Do not build the AI grounding/retrieval system yet.
+
+The data model should simply be **future-ready for Phase 3**.
+
+---
+
+# PHASE 4 — REAL STUDY SESSION TRACKING
+
+The existing study session flow must remain functional.
+
+Preserve:
+
+* Topic selection
+* Multiple choice
+* True/false
+* Flashcards
+* Feedback
+* Completion
+* Session summary
+* Ask Serria/demo assistant UI
+* Existing navigation
+
+However, replace demo-only progress assumptions with actual persistent study data where appropriate.
+
+Track information such as:
+
+* Session start time
+* Session end time
+* Subject
+* Unit
+* Topic
+* Activities attempted
+* Activities completed
+* Answers
+* Correct answers
+* Accuracy
+* Flashcards known
+* Session duration
+* Completion status
+
+Do not fake statistics.
+
+If there is no data, show an honest empty state.
+
+---
+
+# PHASE 4 — STUDY ANALYTICS
+
+Build real student analytics based on actual study activity.
+
+Potential analytics:
+
+## Overall
+
+* Topics completed
+* Units completed
+* Subjects studied
+* Total study sessions
+* Total study time
+* Practice accuracy
+* Current streak
+* Longest streak
+
+## Subject-level
+
+```text
+Financial Reporting
+Progress: 64%
+
+Topics completed: 8/12
+Practice accuracy: 78%
+Study time: 6h 42m
+```
+
+## Topic-level
+
+Track:
+
+* Completed/not completed
+* Practice performance
+* Attempts
+* Accuracy
+* Study time
+* Last studied
+* Confidence where available
+
+Identify patterns such as:
+
+* Frequently incorrect topics
+* Topics not studied recently
+* Topics repeatedly practised
+* Topics completed successfully
+
+Do not create artificial "AI insights" yet.
+
+Analytics should be based on actual stored activity.
+
+---
+
+# PHASE 5 — PERSONALIZED STUDY PLANNER
+
+Upgrade the current Study Planner from a placeholder into a real personalized planner.
+
+## Initial onboarding
+
+Before generating a plan, ask the student about their study habits and circumstances.
+
+For example:
+
+### Availability
+
+* Which days can you study?
+* What times?
+* How long can you normally study?
+
+### Preferences
+
+* Short focused sessions
+* Longer sessions
+* More frequent sessions
+* Fewer longer sessions
+
+### Breaks
+
+* Preferred session length
+* Preferred break length
+
+### Subjects
+
+* Which subjects need the most attention?
+* Which subjects are easiest/hardest?
+* Upcoming tests/exams/assessments
+
+### Confidence
+
+Allow the student to indicate confidence per subject/topic.
+
+Keep the onboarding concise and student-friendly.
+
+Do not make it feel like a long questionnaire.
+
+---
+
+# REAL PLAN GENERATION
+
+Use the student's:
+
+* Availability
+* Study preferences
+* Subjects
+* Progress
+* Weak topics
+* Strong topics
+* Upcoming assessments
+* Completed topics
+* Study history
+
+to generate a weekly study plan.
+
+Example:
+
+```text
+MONDAY
+
+19:00 – 19:45
+Financial Reporting
+Year-End Adjustments
+
+19:45 – 19:55
+Break
+
+19:55 – 20:25
+Financial Reporting
+Practice Questions
+```
+
+The planner should not simply display fixed dummy sessions.
+
+It should be generated from student data.
+
+---
+
+# PLANNER ADAPTATION
+
+The planner should eventually be capable of adjusting when circumstances change.
+
+For example:
+
+```text
+Planned:
+Tuesday — Macroeconomics
+
+Student misses session
+
+↓
+
+Planner detects missed session
+
+↓
+
+Adjust remaining week
+
+↓
+
+Move/rebalance the study session
+```
+
+Allow the student to:
+
+* Edit a session
+* Move a session
+* Skip a session
+* Complete a session
+* Regenerate the plan
+* Change availability
+* Change study preferences
+
+Avoid destructive regeneration.
+
+Existing completed sessions should remain part of the student's history.
+
+---
+
+# PHASE 6 — CLOUD NOTES
+
+Build a proper notes system.
+
+Notes must be associated with:
+
+```text
+Student
+ ↓
+Subject
+ ↓
+Unit
+ ↓
+Topic
+ ↓
+Note
+```
+
+A student should be able to create notes from:
+
+* Subject
+* Unit
+* Topic
+* Study session
+
+## Typed notes
+
+Support:
+
+* Create
+* Edit
+* Save
+* Delete
+* Rename
+* Autosave where appropriate
+* Last updated timestamp
+
+Students should be able to return later and find their notes.
+
+Do not store important notes only in browser localStorage.
+
+Use persistent cloud storage/database.
+
+---
+
+# NOTE ORGANISATION
+
+Students should be able to access:
+
+```text
+My Notes
+
+Financial Reporting
+ ├── GAAP Principles
+ │    └── My GAAP Summary
+ │
+ └── Year-End Adjustments
+      └── Adjustment Notes
+
+Macroeconomics
+ └── GDP
+      └── My GDP Notes
+```
+
+Make navigation simple.
+
+Notes should feel naturally integrated into the study experience rather than being a completely disconnected feature.
+
+---
+
+# HANDWRITTEN NOTES
+
+Add optional handwriting support.
+
+Students should be able to choose:
+
+**Typed**
+
+or
+
+**Handwritten**
+
+Do not force students to use handwriting.
+
+## Handwriting interface
+
+Support:
+
+* Stylus
+* Touch
+* Pointer input
+* Pen drawing
+* Eraser
+* Undo
+* Redo
+* Clear
+* Save
+* Reopen existing handwriting
+
+The handwriting canvas must work properly on tablets/iPads.
+
+Prevent accidental page scrolling while actively writing on the canvas.
+
+Use pointer events or another appropriate modern browser input system rather than building a mouse-only implementation.
+
+---
+
+# HANDWRITING STORAGE
+
+Handwritten notes must persist.
+
+Do not make the handwriting disappear when the page is refreshed.
+
+Associate handwriting with:
+
+```text
+Student
+Subject
+Unit
+Topic
+Note
+```
+
+The student should be able to:
+
+1. Create handwritten note
+2. Draw
+3. Save
+4. Leave the page
+5. Return later
+6. Reopen the handwriting
+7. Continue editing
+
+Do not implement handwriting-to-text conversion yet.
+
+That can be a future feature.
+
+---
+
+# PHASE 7 — THEMES
+
+Add selectable Oserria themes.
+
+Possible themes:
+
+### Oserria Classic
+
+Current warm Oserria visual identity.
+
+### Midnight
+
+Dark, focused study environment.
+
+### Paper
+
+Notebook/paper-inspired academic environment.
+
+### Focus
+
+Minimal-distraction study environment.
+
+Themes should use CSS variables/design tokens rather than duplicating entire stylesheets.
+
+Persist the selected theme.
+
+The theme must remain selected after the student returns to Oserria.
+
+Do not break the existing dark-mode/theme architecture.
+
+---
+
+# DASHBOARD
+
+Upgrade the dashboard so it reflects real student data.
+
+Potential sections:
+
+### Continue studying
+
+Show the most relevant unfinished topic/session.
+
+### Progress
+
+Show actual progress.
+
+### Today's plan
+
+Show planner sessions for the current day.
+
+### Subjects
+
+Show subjects and meaningful progress.
+
+### Recent activity
+
+Show actual recent study activity.
+
+### Notes
+
+Provide convenient access to recently edited notes.
+
+### Study insights
+
+Show factual analytics derived from actual data.
+
+Do not invent statistics.
+
+If the student has no data yet, use polished empty states explaining what they can do next.
+
+---
+
+# MY SUBJECTS
+
+Make My Subjects a central student workspace.
+
+Each subject should show:
+
+* Progress
+* Units
+* Topics
+* Study materials
+* Notes
+* Recent study activity
+
+Possible structure:
+
+```text
+Subject
+│
+├── Overview
+├── Units & Topics
+├── Study Materials
+├── Notes
+└── Progress
+```
+
+Keep the existing routing where practical.
+
+Do not unnecessarily rewrite the entire application routing system.
+
+---
+
+# EXISTING STUDY FLOW
+
+Preserve the existing study experience.
+
+The current flow should remain conceptually:
+
+```text
+Dashboard
+ ↓
+Study
+ ↓
+Subject
+ ↓
+Unit
+ ↓
+Topic
+ ↓
+Study Session
+ ↓
+Activities
+ ↓
+Session Summary
+```
+
+Do not remove:
+
+* Multiple choice
+* True/false
+* Flashcards
+* Feedback
+* Completion tracking
+* Session summary
+
+Improve them where necessary so they work with persistent student data.
+
+---
+
+# SERRIA
+
+Use the name **Serria** consistently for the AI assistant UI.
+
+However:
+
+## DO NOT IMPLEMENT PHASE 3 YET.
+
+Do not build:
+
+* Document retrieval
+* Vector databases
+* Embeddings
+* RAG pipelines
+* AI document grounding
+* AI source retrieval
+* Production AI API integration
+
+The UI can remain prepared for Serria.
+
+Demo responses are acceptable for now.
+
+The architecture should leave a clean integration point for Phase 3 later.
+
+The student should never see raw internal AI context, debug context, embeddings, retrieval metadata, or internal processing.
+
+---
+
+# DATA ARCHITECTURE
+
+Build persistent storage around the student account.
+
+The exact implementation should be based on the existing project and available Replit environment.
+
+Conceptually, the system should support entities such as:
+
+```text
+User
+Subject
+StudyMaterial
+Unit
+Topic
+Note
+HandwrittenNote
+StudySession
+ActivityResult
+PlannerProfile
+PlannerSession
+ThemePreference
+```
+
+Every student-owned entity should have an appropriate ownership relationship.
+
+Example:
+
+```text
+userId
+subjectId
+unitId
+topicId
+```
+
+where relevant.
+
+Do not expose database IDs unnecessarily in the UI.
+
+---
+
+# LOCAL STORAGE VS CLOUD
+
+Use cloud/database persistence for important student data.
+
+LocalStorage can still be used for appropriate lightweight preferences such as:
+
+* UI preferences
+* Temporary draft state
+* Theme preference where appropriate
+* Non-critical client-side settings
+
+But do NOT make localStorage the primary storage system for:
+
+* Student accounts
+* Uploaded documents
+* Notes
+* Handwriting
+* Study history
+* Analytics
+* Planner data
+
+Those need persistent cloud storage.
+
+---
+
+# SECURITY AND PRIVACY
+
+Treat uploaded study material and student data as private.
+
+Ensure:
+
+* Authentication is required for private student data
+* Server-side ownership checks exist
+* Students cannot access another student's files by changing IDs
+* Uploaded files are associated with the correct account
+* Notes are private
+* Handwriting is private
+* Study analytics are private
+* Planner information is private
+
+Do not expose sensitive storage/database details to the frontend unnecessarily.
+
+---
+
+# RESPONSIVE DESIGN
+
+Oserria must work well on:
+
+* Desktop
+* Laptop
+* Tablet
+* iPad
+* Mobile
+
+Pay particular attention to:
+
+* Handwriting
+* Study sessions
+* Notes
+* Planner
+* Navigation
+* Upload screens
+
+Do not treat mobile/tablet as an afterthought.
+
+---
+
+# ACCESSIBILITY
+
+Maintain good accessibility practices:
+
+* Keyboard navigation
+* Visible focus states
+* Appropriate labels
+* Accessible buttons
+* Appropriate contrast
+* Sensible heading structure
+* Touch-friendly controls
+* Do not rely solely on colour to communicate state
+
+---
+
+# VISUAL DESIGN
+
+Preserve the existing Oserria visual identity.
+
+The existing application already has:
+
+* Warm cream/off-white background
+* Navy primary colour
+* Gold accent
+* DM Sans
+* Instrument Serif
+* Rounded cards
+* Soft borders
+* Subtle shadows
+* Clean academic aesthetic
+
+Build on this.
+
+Do not replace the entire design system unnecessarily.
+
+The goal is:
+
+**Polished + calm + academic + modern + focused**
+
+rather than an overly complicated dashboard.
+
+---
+
+# IMPORTANT DEVELOPMENT RULES
+
+1. Inspect the existing project before changing anything.
+
+2. Understand the existing routing before adding routes.
+
+3. Preserve working routes.
+
+4. Preserve existing study functionality.
+
+5. Do not rebuild Oserria from scratch.
+
+6. Do not replace the existing application with a template.
+
+7. Do not delete working components unless there is a clear technical reason.
+
+8. Avoid unnecessary dependencies.
+
+9. Avoid unnecessary architectural rewrites.
+
+10. Keep components maintainable.
+
+11. Avoid `any` unless genuinely unavoidable.
+
+12. Keep student-facing AI context hidden.
+
+13. Do not fabricate analytics.
+
+14. Do not fabricate planner data.
+
+15. Do not create fake cloud persistence and present it as real persistence.
+
+16. If a backend/database feature cannot safely be implemented yet, clearly structure the code for it rather than pretending it is complete.
+
+17. Do not build university/admin functionality yet.
+
+18. Do not build Phase 3 AI grounding yet.
+
+---
+
+# IMPLEMENTATION ORDER
+
+Work through the project in this order:
+
+### Step 1
+
+Inspect the existing Oserria codebase.
+
+### Step 2
+
+Identify the current frontend architecture, routing, data flow and storage.
+
+### Step 3
+
+Implement student authentication/account foundation.
+
+### Step 4
+
+Implement student-owned data and isolation.
+
+### Step 5
+
+Convert subjects from primarily demo/hardcoded data into persistent student subjects while preserving the existing demo experience.
+
+### Step 6
+
+Implement module-guide uploads.
+
+### Step 7
+
+Implement textbook/additional study-material uploads.
+
+### Step 8
+
+Connect extracted module-guide structure to subjects/units/topics.
+
+### Step 9
+
+Connect study sessions to persistent student records.
+
+### Step 10
+
+Implement real study analytics.
+
+### Step 11
+
+Implement personalized planner onboarding.
+
+### Step 12
+
+Implement real planner generation.
+
+### Step 13
+
+Implement planner adjustment/editing.
+
+### Step 14
+
+Implement cloud typed notes.
+
+### Step 15
+
+Implement handwritten notes.
+
+### Step 16
+
+Implement persistent handwriting storage.
+
+### Step 17
+
+Implement selectable themes.
+
+### Step 18
+
+Upgrade Dashboard and My Subjects using real data.
+
+### Step 19
+
+Polish responsive/mobile/tablet/iPad experience.
+
+### Step 20
+
+Test the complete student journey.
+
+---
+
+# TEST THE COMPLETE JOURNEY
+
+Test a realistic student workflow:
+
+```text
+Create account
+ ↓
+Add subject
+ ↓
+Upload module guide
+ ↓
+Upload textbook
+ ↓
+See subject structure
+ ↓
+Open unit
+ ↓
+Open topic
+ ↓
+Study
+ ↓
+Complete activities
+ ↓
+Session saved
+ ↓
+Analytics updated
+ ↓
+Create typed note
+ ↓
+Create handwritten note
+ ↓
+Leave and return
+ ↓
+Notes still exist
+ ↓
+Planner uses actual student information
+ ↓
+Dashboard reflects actual progress
+```
+
+Also test isolation:
+
+```text
+Student A uploads Module Guide A
+
+Student B logs in
+
+Student B must NOT see Module Guide A.
+```
+
+Repeat this test for:
+
+* Notes
+* Handwriting
+* Study history
+* Analytics
+* Planner
+* Subjects
+* Uploaded textbooks/materials
+
+---
+
+# DEFINITION OF DONE
+
+The student side should feel like a real application rather than a static prototype.
+
+A student should be able to:
+
+* Create an account
+* Have private data
+* Add subjects
+* Upload module guides
+* Upload textbooks/material
+* Have module content organised into units/topics
+* Study topics
+* Complete practice activities
+* Have study activity saved
+* See meaningful analytics
+* Complete planner onboarding
+* Receive a personalized study plan
+* Adjust the plan
+* Create typed notes
+* Create handwritten notes
+* Save handwriting
+* Return later and access those notes
+* Choose a theme
+* Use Oserria across desktop/tablet/mobile
+
+The existing study experience must remain intact.
+
+---
+
+# EXPLICITLY OUT OF SCOPE
+
+Do NOT build the following in this task:
+
+### Phase 3 — Serria AI Grounding
+
+Specifically do not implement:
+
+* RAG
+* Embeddings
+* Vector database
+* Retrieval pipeline
+* AI grounding
+* AI source citations
+* Production AI integration
+
+We will build that as a separate phase once the student data/content foundation is ready.
+
+### University/Admin Platform
+
+Do not build:
+
+* University dashboard
+* Lecturer dashboard
+* Admin dashboard
+* Institutional accounts
+* Lecturer content management
+* University analytics
+* Student administration
+* Institutional past-paper management
+
+Those come later.
+
+---
+
+# FINAL INSTRUCTION
+
+**Modify and improve the existing Oserria application.**
+
+**Do not generate a replacement application.**
+
+**Do not rebuild from scratch.**
+
+The goal is to turn the current Oserria student-side application into a persistent, account-based, personalised student learning platform while preserving the existing study experience and preparing clean foundations for Serria AI grounding later.

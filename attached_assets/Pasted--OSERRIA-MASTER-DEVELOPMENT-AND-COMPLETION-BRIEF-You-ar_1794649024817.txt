@@ -1,0 +1,283 @@
+# OSERRIA — MASTER DEVELOPMENT AND COMPLETION BRIEF
+
+You are working on an existing application called **Oserria — Your Study Assistant**.
+
+Your task is to take the existing application from its current development state to a fully functional, secure and launch-ready MVP.
+
+## 1. IMPORTANT: Inspect before modifying
+
+Before making any changes:
+
+- Inspect the entire project structure.
+- Read the existing App.tsx, index.css, main.tsx and all relevant frontend and backend files.
+- Identify the existing framework, dependencies, database setup, authentication system and API routes.
+- Identify existing functionality, incomplete functionality and bugs.
+- Do not assume that a feature works simply because its interface exists.
+
+Do not rebuild the application from scratch.
+
+Preserve all existing working functionality, branding, design decisions and navigation unless a change is necessary to fix a problem.
+
+## 2. Product identity
+
+Product: Oserria
+
+Tagline: Your Study Assistant
+
+AI assistant: Serria
+
+Oserria is a student-focused study application that allows users to organise their subjects, upload learning materials, study with AI assistance, practise concepts and monitor academic progress.
+
+The application must remain simple, intuitive and suitable for students of different ages.
+
+## 3. Existing design
+
+Preserve the established visual identity:
+
+- Cream and warm ivory backgrounds.
+- Navy blue elements.
+- Gold accents.
+- DM Sans and Instrument Serif typography.
+- Minimal, premium and uncluttered interface.
+- Responsive desktop and mobile layouts.
+
+Do not introduce an entirely different design system.
+
+## 4. Authentication and student accounts
+
+Implement proper authentication.
+
+Requirements:
+- Account registration.
+- Secure login and logout.
+- Password hashing and secure session handling.
+- Password recovery.
+- Persistent authenticated sessions.
+- Individual student profiles.
+- Secure access controls.
+
+Google authentication should only be enabled if properly configured.
+
+Never store plaintext passwords or use localStorage as the authentication system.
+
+## 5. Subject management
+
+Students must be able to:
+
+- Create custom subjects.
+- Edit subject names and codes.
+- Remove subjects.
+- Add multiple study materials to each subject.
+- View and manage existing materials.
+- Keep materials associated with the correct subject.
+
+Preserve the existing four example subjects where appropriate, but do not force every student to use them.
+
+## 6. Study material management
+
+Support PDF, DOC, DOCX, PPT, PPTX and TXT uploads.
+
+Implement:
+- Multiple-file uploads.
+- Persistent file storage.
+- File previews where supported.
+- Open and remove functionality.
+- File validation and sensible upload limits.
+- Clear upload error messages.
+
+Do not store large Base64 documents in localStorage.
+
+Use appropriate persistent file storage and database metadata.
+
+## 7. Serria AI — Core functionality
+
+This is one of the most important parts of Oserria.
+
+Serria must be a genuinely functional AI study assistant.
+
+Students should be able to:
+
+- Ask questions about their uploaded study materials.
+- Request simple explanations.
+- Request examples and analogies.
+- Summarise specific topics.
+- Generate revision questions.
+- Create flashcards.
+- Prepare for examinations.
+- Ask follow-up questions.
+
+### Grounded learning
+
+When answering questions about a student's uploaded materials:
+
+- Retrieve relevant information from the student's authorised documents.
+- Prioritise their uploaded study material.
+- Avoid presenting invented information as something contained in their textbook.
+- Clearly distinguish general knowledge from information found in their materials.
+- Never retrieve another student's private documents.
+
+Use an appropriate AI API with server-side credentials.
+
+Never expose API keys in frontend code.
+
+If an API key or external service configuration is missing, explain exactly what is required instead of pretending the feature works.
+
+## 8. Study experience
+
+Preserve and improve the existing study structure:
+
+Subject → Unit → Topic → Study Session.
+
+Support:
+- Study material.
+- AI explanations.
+- Multiple-choice questions.
+- True/false questions.
+- Flashcards.
+- Session summaries.
+
+Where possible, allow Serria to generate learning activities from uploaded materials.
+
+Do not rely exclusively on hardcoded demonstration questions.
+
+## 9. Study planner
+
+Build a functional study planner.
+
+Students should be able to:
+
+- Create study tasks.
+- Assign subjects.
+- Select dates and times.
+- Set deadlines.
+- Mark tasks as completed.
+- Edit and delete tasks.
+- View upcoming study sessions.
+
+Persist planner information between sessions.
+
+## 10. Progress tracking
+
+Implement actual progress tracking.
+
+Track:
+- Completed study sessions.
+- Topics studied.
+- Practice scores.
+- Flashcard completion.
+- Study activity over time.
+- Subject-level progress.
+
+Connect the dashboard statistics to actual student activity.
+
+Never display fabricated progress figures.
+
+## 11. AI conversation history
+
+Implement persistent conversation history.
+
+Students should be able to:
+- View previous conversations.
+- Open conversations.
+- Continue previous conversations.
+- Rename conversations where appropriate.
+- Delete conversations.
+
+Associate conversations with the authenticated student.
+
+## 12. Dashboard
+
+Connect the existing dashboard to real application data.
+
+Display:
+- Welcome message.
+- Student's subjects.
+- Recent study activity.
+- Continue studying.
+- Upcoming planner tasks.
+- Progress overview.
+- Access to Serria.
+
+Replace static placeholders with actual data.
+
+## 13. Data security and privacy
+
+This is essential.
+
+Every student must have an isolated account and private study environment.
+
+Implement proper authorisation checks on the server.
+
+Students must never be able to access:
+- Other students' uploaded documents.
+- Other students' conversations.
+- Other students' progress.
+- Other students' planner entries.
+
+Validate uploaded files and protect API endpoints.
+
+## 14. Technical requirements
+
+- Preserve the existing React, TypeScript, Vite and Wouter architecture unless there is a compelling technical reason to change it.
+- Reuse existing components where appropriate.
+- Avoid unnecessary dependencies.
+- Maintain clean and understandable code.
+- Use a suitable persistent database.
+- Keep sensitive credentials server-side.
+- Implement proper loading, empty and error states.
+- Ensure responsive functionality.
+
+## 15. Testing and quality assurance
+
+Before declaring the project complete:
+
+Test the following student journey:
+
+1. Register a new account.
+2. Log in.
+3. Create a subject.
+4. Upload multiple study materials.
+5. Refresh the application.
+6. Confirm that the materials remain available.
+7. Ask Serria a question about an uploaded document.
+8. Generate revision activities.
+9. Complete a study session.
+10. Check that progress updates.
+11. Create a study planner task.
+12. Open conversation history.
+13. Log out.
+14. Log back in and verify that the student's data remains available.
+
+Also test account isolation using two separate student accounts.
+
+Run the available build, type-check and test commands. Fix errors introduced by your changes.
+
+## 16. Development instructions
+
+Work systematically.
+
+First inspect and report your findings.
+
+Then implement the application in logical phases:
+
+Phase 1: Authentication, database and secure data architecture.
+
+Phase 2: Subject management and persistent file storage.
+
+Phase 3: Serria AI and document-grounded question answering.
+
+Phase 4: Study activities and session persistence.
+
+Phase 5: Study planner, progress tracking and conversation history.
+
+Phase 6: Dashboard integration, responsive testing and final polish.
+
+Do not silently skip requirements.
+
+Do not replace real functionality with mock responses, static examples or placeholder buttons.
+
+If a requirement cannot be completed because external configuration, credentials or infrastructure are missing, explain the blocker and provide the exact next step.
+
+Maintain the existing application and make changes incrementally.
+
+**The objective is to deliver a genuinely functional Oserria MVP, not simply a visually complete prototype.**
