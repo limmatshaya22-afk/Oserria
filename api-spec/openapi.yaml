@@ -1,0 +1,1067 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: profile
+    description: Authenticated student profile operations
+  - name: subjects
+    description: Student-owned subjects and study materials
+  - name: storage
+    description: Private file upload and serving operations
+  - name: planner
+    description: Student-owned study plans
+  - name: studySessions
+    description: Student-owned study session history
+  - name: tutor
+    description: Private Serria conversations grounded in student-owned materials
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the signed-in student's profile
+      responses:
+        "200":
+          description: Student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    put:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update the signed-in student's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: Updated student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "400":
+          description: Invalid profile data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /subjects:
+    get:
+      operationId: getSubjects
+      tags: [subjects]
+      summary: List the signed-in student's subjects
+      responses:
+        "200":
+          description: Subject list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      operationId: createSubject
+      tags: [subjects]
+      summary: Create a subject for the signed-in student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubjectInput"
+      responses:
+        "201":
+          description: Created subject
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+        "400":
+          description: Invalid subject data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /subjects/{subjectId}:
+    parameters:
+      - name: subjectId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSubject
+      tags: [subjects]
+      summary: Get one of the signed-in student's subjects
+      responses:
+        "200":
+          description: Subject
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Subject not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    patch:
+      operationId: updateSubject
+      tags: [subjects]
+      summary: Update one of the signed-in student's subjects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubjectUpdateInput"
+      responses:
+        "200":
+          description: Updated subject
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+        "400":
+          description: Invalid subject data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Subject not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteSubject
+      tags: [subjects]
+      summary: Delete one of the signed-in student's subjects
+      responses:
+        "204":
+          description: Subject and its materials deleted
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Subject not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /subjects/{subjectId}/materials:
+    parameters:
+      - name: subjectId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSubjectMaterials
+      tags: [subjects]
+      summary: List materials for one of the signed-in student's subjects
+      responses:
+        "200":
+          description: Material list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudyMaterial"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Subject not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      operationId: createSubjectMaterial
+      tags: [subjects]
+      summary: Save uploaded material metadata to a subject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyMaterialInput"
+      responses:
+        "201":
+          description: Saved material
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyMaterial"
+        "400":
+          description: Invalid material data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Subject not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /subjects/{subjectId}/materials/{materialId}:
+    parameters:
+      - name: subjectId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: materialId
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: deleteSubjectMaterial
+      tags: [subjects]
+      summary: Delete one uploaded material
+      responses:
+        "204":
+          description: Material deleted
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Material not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /planner/tasks:
+    get:
+      operationId: getPlannerTasks
+      tags: [planner]
+      summary: List the signed-in student's planned study sessions
+      responses:
+        "200":
+          description: Planner task list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlannerTask"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      operationId: createPlannerTask
+      tags: [planner]
+      summary: Create a planned study session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlannerTaskInput"
+      responses:
+        "201":
+          description: Created planner task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlannerTask"
+        "400":
+          description: Invalid planner task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /planner/tasks/{taskId}:
+    parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updatePlannerTask
+      tags: [planner]
+      summary: Update a planned study session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlannerTaskUpdateInput"
+      responses:
+        "200":
+          description: Updated planner task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlannerTask"
+        "400":
+          description: Invalid planner task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Planner task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deletePlannerTask
+      tags: [planner]
+      summary: Delete a planned study session
+      responses:
+        "204":
+          description: Planner task deleted
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Planner task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /study-sessions:
+    get:
+      operationId: getStudySessions
+      tags: [studySessions]
+      summary: List the signed-in student's study session history
+      responses:
+        "200":
+          description: Study session history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudySession"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      operationId: createStudySession
+      tags: [studySessions]
+      summary: Save a completed study session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudySessionInput"
+      responses:
+        "201":
+          description: Saved study session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudySession"
+        "400":
+          description: Invalid study session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Subject not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /tutor/conversations:
+    get:
+      operationId: listTutorConversations
+      tags: [tutor]
+      summary: List the signed-in student's Serria conversations
+      responses:
+        "200":
+          description: Conversation list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TutorConversation"
+        "401":
+          description: Authentication required
+    post:
+      operationId: createTutorConversation
+      tags: [tutor]
+      summary: Start a Serria conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TutorConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TutorConversation"
+        "400":
+          description: Invalid conversation data
+        "401":
+          description: Authentication required
+        "404":
+          description: Subject not found
+  /tutor/conversations/{conversationId}:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getTutorConversation
+      tags: [tutor]
+      summary: Get a Serria conversation and its messages
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TutorConversationWithMessages"
+        "401":
+          description: Authentication required
+        "404":
+          description: Conversation not found
+    patch:
+      operationId: updateTutorConversation
+      tags: [tutor]
+      summary: Rename a Serria conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TutorConversationUpdateInput"
+      responses:
+        "200":
+          description: Renamed conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TutorConversation"
+        "400":
+          description: Invalid conversation title
+        "401":
+          description: Authentication required
+        "404":
+          description: Conversation not found
+    delete:
+      operationId: deleteTutorConversation
+      tags: [tutor]
+      summary: Delete a Serria conversation and its messages
+      responses:
+        "204":
+          description: Conversation deleted
+        "401":
+          description: Authentication required
+        "404":
+          description: Conversation not found
+  /tutor/conversations/{conversationId}/messages:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: sendTutorMessage
+      tags: [tutor]
+      summary: Ask Serria a question using relevant private study materials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TutorMessageInput"
+      responses:
+        "201":
+          description: Conversation updated with the user and assistant messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TutorConversationWithMessages"
+        "400":
+          description: Invalid message
+        "401":
+          description: Authentication required
+        "404":
+          description: Conversation not found
+        "503":
+          description: Serria is not configured
+        "502":
+          description: Serria could not complete the request
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a private upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlInput"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Invalid upload metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Subject not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getStorageObject
+      tags: [storage]
+      summary: Stream a private object belonging to the signed-in student
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: The signed-in student does not own this object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    Profile:
+      type: object
+      properties:
+        userId:
+          type: string
+        displayName:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - userId
+        - displayName
+        - createdAt
+        - updatedAt
+    ProfileInput:
+      type: object
+      properties:
+        displayName:
+          type: [string, "null"]
+          maxLength: 120
+      required:
+        - displayName
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        code:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, code, createdAt, updatedAt]
+    SubjectInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        code:
+          type: string
+          maxLength: 40
+      required: [name]
+    SubjectUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        code:
+          type: string
+          maxLength: 40
+      minProperties: 1
+    StudyMaterial:
+      type: object
+      properties:
+        id:
+          type: string
+        subjectId:
+          type: string
+        name:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+        objectPath:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - subjectId
+        - name
+        - size
+        - contentType
+        - objectPath
+        - status
+        - createdAt
+    StudyMaterialInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        size:
+          type: integer
+          minimum: 1
+          maximum: 26214400
+        contentType:
+          type: string
+          minLength: 1
+          maxLength: 160
+        objectPath:
+          type: string
+          pattern: "^/objects/"
+      required: [name, size, contentType, objectPath]
+    UploadUrlInput:
+      type: object
+      properties:
+        subjectId:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        size:
+          type: integer
+          minimum: 1
+          maximum: 26214400
+        contentType:
+          type: string
+          minLength: 1
+          maxLength: 160
+      required: [subjectId, name, size, contentType]
+    UploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+      required: [uploadURL, objectPath]
+    PlannerTask:
+      type: object
+      properties:
+        id:
+          type: string
+        subjectId:
+          type: [string, "null"]
+          minLength: 1
+        title:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - subjectId
+        - title
+        - scheduledAt
+        - durationMinutes
+        - completed
+        - createdAt
+        - updatedAt
+    PlannerTaskInput:
+      type: object
+      properties:
+        subjectId:
+          type: [string, "null"]
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 480
+      required: [title, scheduledAt, durationMinutes]
+    PlannerTaskUpdateInput:
+      type: object
+      properties:
+        subjectId:
+          type: [string, "null"]
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 480
+        completed:
+          type: boolean
+      minProperties: 1
+    StudyActivityResult:
+      type: object
+      properties:
+        completed:
+          type: boolean
+        correct:
+          type: [boolean, "null"]
+      required: [completed, correct]
+    StudyActivityResults:
+      type: object
+      properties:
+        multiple-choice:
+          $ref: "#/components/schemas/StudyActivityResult"
+        true-false:
+          $ref: "#/components/schemas/StudyActivityResult"
+        flashcards:
+          $ref: "#/components/schemas/StudyActivityResult"
+      required: [multiple-choice, true-false, flashcards]
+    StudySession:
+      type: object
+      properties:
+        id:
+          type: string
+        subjectId:
+          type: string
+        unitId:
+          type: string
+        topicId:
+          type: string
+        activityResults:
+          $ref: "#/components/schemas/StudyActivityResults"
+        completedCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - subjectId
+        - unitId
+        - topicId
+        - activityResults
+        - completedCount
+        - createdAt
+    StudySessionInput:
+      type: object
+      properties:
+        subjectId:
+          type: string
+          minLength: 1
+        unitId:
+          type: string
+          minLength: 1
+        topicId:
+          type: string
+          minLength: 1
+        activityResults:
+          $ref: "#/components/schemas/StudyActivityResults"
+        completedCount:
+          type: integer
+          minimum: 0
+          maximum: 3
+      required:
+        - subjectId
+        - unitId
+        - topicId
+        - activityResults
+        - completedCount
+    TutorSourceReference:
+      type: object
+      properties:
+        materialId:
+          type: string
+        name:
+          type: string
+      required: [materialId, name]
+    TutorMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/TutorSourceReference"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, conversationId, role, content, sources, createdAt]
+    TutorConversation:
+      type: object
+      properties:
+        id:
+          type: string
+        subjectId:
+          type: [string, "null"]
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, subjectId, title, createdAt, updatedAt]
+    TutorConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: string
+        subjectId:
+          type: [string, "null"]
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/TutorMessage"
+      required: [id, subjectId, title, createdAt, updatedAt, messages]
+    TutorConversationInput:
+      type: object
+      properties:
+        subjectId:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+    TutorConversationUpdateInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required: [title]
+    TutorMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 5000
+      required: [content]
+
