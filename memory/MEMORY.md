@@ -1,0 +1,1 @@
+- [pnpm audit fix behavior](pnpm-audit-fix.md) — It can rewrite workspace YAML and strip comments; preserve existing security safeguards and keep changes narrow.
