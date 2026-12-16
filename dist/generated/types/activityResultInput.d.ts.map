@@ -1,0 +1,1 @@
+{"version":3,"file":"activityResultInput.d.ts","sourceRoot":"","sources":["../../../src/generated/types/activityResultInput.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AACH,OAAO,KAAK,EAAE,+BAA+B,EAAE,MAAM,mCAAmC,CAAC;AAEzF,MAAM,WAAW,mBAAmB;IAClC,YAAY,EAAE,+BAA+B,CAAC;IAC9C,SAAS,EAAE,OAAO,CAAC;IACnB,gBAAgB;IAChB,OAAO,EAAE,OAAO,GAAG,IAAI,CAAC;CACzB"}
