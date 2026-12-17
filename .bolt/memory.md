@@ -23,13 +23,13 @@
 - **Auth**: email/password sign-up/sign-in via Supabase; data isolation per signed-in student enforced at the database level (RLS), not just UI.
 - **Uploads**: multi-file upload (PDF, Word, PowerPoint, plain text), 25 MB per file, client-side reading/head parsing for auto-organisation into units/topics.
 - **Serria AI**: deployed and live; requires a server-side provider secret (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`) — no provider key is ever exposed to the browser. Shows a clear "not connected" state until configured.
-- **Environment**: the app expects a root `.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (values must come from the user's Supabase project API settings; never store actual values in memory). These were wiped by an earlier rollback; preview cannot start until restored.
-- Legacy prototype folders intentionally left in place to protect a verified working build; optional cleanup later.
-- Verified state: dependencies install, TypeScript typecheck passes, production build succeeds.
+- **Environment**: app expects a root `.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (values come from the user's Supabase project API settings; never store actual values in memory). A `.env` template file with commented placeholders has been created at the root.
+- **Cleanup done**: all legacy prototype folders (Replit server, generated clients, mockup sandbox, git remnants) removed; project is now just the app, the Supabase function, and settings. Typecheck and production build re-verified after deletion.
+- Verified state: 8 database tables live with per-student privacy rules, file storage bucket in place, Serria edge function deployed, dependencies installed, typecheck passes, production build succeeds.
 
 ## Open questions & assumptions
 
-- Waiting on user to restore the two Supabase `.env` values (or provide them) so the preview can run.
-- AI provider secret not yet added — Serria shows "not connected" until then.
-- Whether to clean up leftover legacy prototype folders is undecided.
+- Waiting on user to fill in the two Supabase `.env` values (Project URL + anon key from Project Settings → API) so the preview can run — these are only visible to the user.
+- AI provider secret not yet added — Serria shows "not connected" until then; user may paste a key in chat to be attached server-side.
 - Assumption: user has access to their Supabase project's API settings to retrieve the URL and anon key.
+- Once `.env` is filled: reload preview → sign-up screen → create account → full flow (subject, uploads, quiz).
