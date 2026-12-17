@@ -1,5 +1,14 @@
 {
   "name": "oserria",
   "private": true,
-  "workspaces": []
+  "type": "module",
+  "workspaces": [
+    "study-assistant"
+  ],
+  "scripts": {
+    "dev": "pnpm --dir study-assistant run dev",
+    "build": "pnpm --dir study-assistant run build",
+    "preview": "pnpm --dir study-assistant run preview",
+    "typecheck": "pnpm --dir study-assistant exec tsc -p tsconfig.json --noEmit"
+  }
 }
