@@ -22,14 +22,13 @@
 
 - **Auth**: email/password sign-up/sign-in via Supabase; data isolation per signed-in student enforced at the database level (RLS), not just UI.
 - **Uploads**: multi-file upload (PDF, Word, PowerPoint, plain text), 25 MB per file, client-side reading/head parsing for auto-organisation into units/topics.
-- **Serria AI**: deployed and live; requires a server-side provider secret (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`) — no provider key is ever exposed to the browser. Shows a clear "not connected" state until configured.
-- **Environment**: app expects a root `.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (values come from the user's Supabase project API settings; never store actual values in memory). A `.env` template file with commented placeholders has been created at the root.
-- **Cleanup done**: all legacy prototype folders (Replit server, generated clients, mockup sandbox, git remnants) removed; project is now just the app, the Supabase function, and settings. Typecheck and production build re-verified after deletion.
-- Verified state: 8 database tables live with per-student privacy rules, file storage bucket in place, Serria edge function deployed, dependencies installed, typecheck passes, production build succeeds.
+- **Bolt DB connection**: user has connected their Supabase project via Bolt's database integration. Bolt auto-fills the app's connection settings (project URL + public anon key) and locks them — no manual `.env` entry by the user is needed; the recreated `.env` template with commented placeholders is only a fallback that Bolt overrides at preview time.
+- **Serria AI**: deployed and live; requires a server-side provider secret (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`) added via the Bolt database panel → Secrets — takes effect immediately, no redeploy. No provider key is ever exposed to the browser. Shows a clear "not connected" state until configured.
+- **Workspace resets**: Bolt has wiped workspace files repeatedly; after any reset, reinstall dependencies, recreate the `.env` template, then re-verify typecheck and production build.
+- Verified state: 8 database tables live with per-student privacy rules, storage bucket in place, Serria edge function deployed, typecheck passes, production build succeeds (re-verified after latest reset).
 
 ## Open questions & assumptions
 
-- Waiting on user to fill in the two Supabase `.env` values (Project URL + anon key from Project Settings → API) so the preview can run — these are only visible to the user.
-- AI provider secret not yet added — Serria shows "not connected" until then; user may paste a key in chat to be attached server-side.
-- Assumption: user has access to their Supabase project's API settings to retrieve the URL and anon key.
-- Once `.env` is filled: reload preview → sign-up screen → create account → full flow (subject, uploads, quiz).
+- AI provider secret not yet added — Serria shows "not connected" until the user adds it via Bolt's Secrets panel.
+- Unconfirmed whether the Supabase connection is fully registered to this Bolt project — if the preview errors on Supabase, user should verify the connection in the database panel and reload.
+- Once the connection is confirmed: reload preview → sign-up screen → create account → full flow (subject, uploads, quiz).
